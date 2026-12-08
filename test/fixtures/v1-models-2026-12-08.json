@@ -1,0 +1,160 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "glm-5.3-uncensored",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 1000000,
+      "architecture": {
+        "input_modalities": ["text"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "glm-5.3",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 1000000,
+      "architecture": {
+        "input_modalities": ["text"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "glm-5.3-flash-uncensored",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 1000000,
+      "architecture": {
+        "input_modalities": ["text", "image", "video"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "deepseek-v4.1-flash-1017-uncensored",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 1000000,
+      "architecture": {
+        "input_modalities": ["text", "image"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "qwen3.8-flash-next-uncensored",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 245760,
+      "architecture": {
+        "input_modalities": ["text", "image", "video"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "kimi-k2.6",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 262144,
+      "architecture": {
+        "input_modalities": ["text", "image"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "qwen3.8-27b-uncensored",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 245760,
+      "architecture": {
+        "input_modalities": ["text", "image"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "deepseek-v4.1-flash-1017",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 1048576,
+      "architecture": {
+        "input_modalities": ["text", "image"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "gemma-4-31b-it",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 262144,
+      "architecture": {
+        "input_modalities": ["text", "image", "video"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "llm-jp-4.1-33b-thinking",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 65536,
+      "architecture": {
+        "input_modalities": ["text"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "qwen3.8-flash-next",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 262144,
+      "architecture": {
+        "input_modalities": ["text", "image", "video"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 917504,
+      "architecture": {
+        "input_modalities": ["text", "image"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "glm-5.3-flash",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 1000000,
+      "architecture": {
+        "input_modalities": ["text", "image", "video"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "plamo-3-translate",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 32768,
+      "architecture": {
+        "input_modalities": ["text"],
+        "output_modalities": ["text"]
+      }
+    },
+    { "id": "test", "object": "model", "created": 0, "owned_by": "hai" }
+  ]
+}
