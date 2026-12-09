@@ -13,8 +13,11 @@ selected model.
 ## Install
 
 ```sh
-pi install git:github.com/mahito1594/pi-hellocloud@v0.1.0
+pi install npm:@mahito1594/pi-hellocloud
 ```
+
+To install from GitHub instead, pin a release tag:
+`pi install git:github.com/mahito1594/pi-hellocloud@v0.1.1`.
 
 To try a local checkout without installing it, run `pi -e ./` from the
 repository root.
