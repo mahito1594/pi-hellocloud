@@ -1,2 +1,6 @@
 [tools]
 node = "26"
+
+[settings]
+# Install pnpm at the version in package.json's packageManager field.
+idiomatic_version_file_enable_tools = ["pnpm"]

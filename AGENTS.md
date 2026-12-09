@@ -11,16 +11,18 @@ Pi loads the extension with jiti and runs the TypeScript sources directly, so
 the package has no build step and no `dist/`. `package.json` points
 `pi.extensions` at `./src/index.ts`.
 
-| Command          | What it does                                                  |
-| ---------------- | ------------------------------------------------------------- |
-| `pnpm install`   | Installs the dev dependencies (Node is pinned in `mise.toml`) |
-| `pnpm typecheck` | Runs `tsc --noEmit`                                           |
-| `pnpm lint`      | Runs `biome check` (lint and format check)                    |
-| `pnpm format`    | Runs `biome check --write`                                    |
-| `pnpm test`      | Runs `vitest run`                                             |
-| `pnpm check`     | Runs typecheck, lint, and test in order                       |
+| Command          | What it does                                                |
+| ---------------- | ----------------------------------------------------------- |
+| `pnpm install`   | Installs the dev dependencies (mise provides Node and pnpm) |
+| `pnpm typecheck` | Runs `tsc --noEmit`                                         |
+| `pnpm lint`      | Runs `biome check` (lint and format check)                  |
+| `pnpm format`    | Runs `biome check --write`                                  |
+| `pnpm test`      | Runs `vitest run`                                           |
+| `pnpm check`     | Runs typecheck, lint, and test in order                     |
 
-`pnpm check` is the definition of done: every change must pass it.
+`pnpm check` is the definition of done: every change must pass it. GitHub
+Actions runs it on pushes to `main` and on pull requests
+(`.github/workflows/check.yml`).
 
 The tests call the provider directly and never load it through pi. To see a
 change in pi itself, run `pi -e ./` from the repository root, which loads the
