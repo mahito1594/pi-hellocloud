@@ -8,6 +8,14 @@
     "pi",
     "hellocloud"
   ],
+  "homepage": "https://github.com/mahito1594/pi-hellocloud#readme",
+  "bugs": {
+    "url": "https://github.com/mahito1594/pi-hellocloud/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mahito1594/pi-hellocloud.git"
+  },
   "author": "Mahito TANNO",
   "license": "MIT",
   "type": "module",
@@ -16,6 +24,9 @@
     "CHANGELOG.md",
     "README.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "pi": {
     "extensions": [
       "./src/index.ts"
