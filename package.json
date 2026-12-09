@@ -1,6 +1,6 @@
 {
   "name": "@mahito1594/pi-hellocloud",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pi extension that registers HelloCloud (hai) as a model provider",
   "keywords": [
     "pi-package",
