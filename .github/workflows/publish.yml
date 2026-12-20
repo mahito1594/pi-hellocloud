@@ -16,14 +16,19 @@ concurrency:
   group: publish
   cancel-in-progress: false
 
+# The check job installs and runs dev dependencies, so it gets no OIDC token.
+# The publish job holds id-token: write and runs no dependency code: it packs
+# a fresh checkout of the tag, which needs no install because the package has
+# no runtime dependencies, build step, or pack lifecycle scripts.
 jobs:
-  publish:
+  check:
     if: ${{ github.repository == 'mahito1594/pi-hellocloud' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-      id-token: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - name: Resolve release tag
         id: tag
@@ -66,6 +71,23 @@ jobs:
           fi
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.tag }}
+          persist-credentials: false
+      # Installs Node.js and pnpm at the versions mise.toml resolves.
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache: false
       # `pnpm stage list` requires maintainer credentials, so this only checks
       # the live registry. A rerun after a successful stage fails until the
       # staged version is approved or rejected.
@@ -73,7 +95,7 @@ jobs:
         id: published
         env:
           PACKAGE_NAME: "@mahito1594/pi-hellocloud"
-          TAG: ${{ steps.tag.outputs.tag }}
+          TAG: ${{ needs.check.outputs.tag }}
         run: |
           version="${TAG#v}"
           if pnpm view "$PACKAGE_NAME@$version" version >/dev/null 2>&1; then
