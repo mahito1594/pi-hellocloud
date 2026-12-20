@@ -1,0 +1,86 @@
+name: publish
+
+on:
+  release:
+    types:
+      - published
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (for example v0.2.0)
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.repository == 'mahito1594/pi-hellocloud' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Resolve release tag
+        id: tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            tag="$INPUT_TAG"
+          else
+            tag="$RELEASE_TAG"
+          fi
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::release tag must have the form vX.Y.Z: $tag"
+            exit 1
+          fi
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+          persist-credentials: false
+      # Installs Node.js and pnpm at the versions mise.toml resolves.
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache: false
+      - name: Verify tag matches package version
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          version=$(node -e "process.stdout.write(JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version)")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::tag $TAG does not match package.json version v$version"
+            exit 1
+          fi
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      # `pnpm stage list` requires maintainer credentials, so this only checks
+      # the live registry. A rerun after a successful stage fails until the
+      # staged version is approved or rejected.
+      - name: Check whether version is already published
+        id: published
+        env:
+          PACKAGE_NAME: "@mahito1594/pi-hellocloud"
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          version="${TAG#v}"
+          if pnpm view "$PACKAGE_NAME@$version" version >/dev/null 2>&1; then
+            echo "already-published=true" >> "$GITHUB_OUTPUT"
+            echo "$PACKAGE_NAME@$version is already published; skipping staging."
+          else
+            echo "already-published=false" >> "$GITHUB_OUTPUT"
+          fi
+      # Staged publishing defers the publication decision to a maintainer.
+      # Approve the staged version with 2FA on npmjs.com (Staged Packages) or
+      # with `pnpm stage approve <stage-id>`.
+      - name: Stage package on npm
+        if: steps.published.outputs.already-published != 'true'
+        run: pnpm stage publish --no-git-checks --provenance
