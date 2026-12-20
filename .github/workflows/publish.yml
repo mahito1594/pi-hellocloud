@@ -4,12 +4,11 @@ on:
   release:
     types:
       - published
+  # To retry a failed publish, run this workflow from the release tag
+  # (choose the tag, not a branch, in "Use workflow from"). The provenance
+  # attestation records the ref and commit the run started from, so a run
+  # started from a branch would attest a commit other than the one built.
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Release tag to publish (for example v0.2.0)
-        required: true
-        type: string
 
 permissions: {}
 
@@ -30,11 +29,16 @@ jobs:
         id: tag
         env:
           EVENT_NAME: ${{ github.event_name }}
-          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            tag="$INPUT_TAG"
+            if [ "$REF_TYPE" != "tag" ]; then
+              echo "::error::run this workflow from a release tag, not from branch $REF_NAME"
+              exit 1
+            fi
+            tag="$REF_NAME"
           else
             tag="$RELEASE_TAG"
           fi
