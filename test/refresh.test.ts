@@ -131,9 +131,9 @@ describe("network phase", () => {
 
   test("fetches from the base URL pi passes in", async () => {
     const h = harness(okResponse);
-    await h.refresh(h.context({ baseUrl: "http://127.0.0.1:4321/hai/v1" }));
+    await h.refresh(h.context({ baseUrl: "http://127.0.0.1:4321/proxy/v1" }));
     expect(h.fetch.mock.calls[0]?.[0]).toBe(
-      "http://127.0.0.1:4321/hai/v1/models",
+      "http://127.0.0.1:4321/proxy/v1/models",
     );
   });
 

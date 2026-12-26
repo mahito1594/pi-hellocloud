@@ -1,8 +1,8 @@
 # pi-hellocloud
 
 A [pi](https://github.com/earendil-works/pi) package that registers HelloCloud
-(<https://router.hello.ai/docs>) as the model provider `hai`, so that you can
-run `pi --model hai/<model id>`.
+(<https://router.hello.ai/docs>) as the model provider `zdr-router`, so that
+you can run `pi --model zdr-router/<model id>`.
 
 The extension fetches the model list from HelloCloud's `GET /v1/models`, hides
 models that are not general chat models, and fills in what the API does not
@@ -22,8 +22,8 @@ To install from GitHub instead, pin a release tag:
 To try a local checkout without installing it, run `pi -e ./` from the
 repository root.
 
-If `~/.pi/agent/models.json` defines a provider named `hai`, remove it first.
-pi merges that definition into the one this extension registers.
+If `~/.pi/agent/models.json` defines a provider named `zdr-router`, remove it
+first. pi merges that definition into the one this extension registers.
 
 ## Configure
 
@@ -32,22 +32,22 @@ The extension needs a HelloCloud API key, which you can issue at
 
 1. The key saved with `/login` (choose "Sign in with an API key", then
    HelloCloud).
-2. The `HAI_API_KEY` environment variable.
+2. The `ZDR_ROUTER_API_KEY` environment variable.
 
-Without a key, the `hai` models do not appear in `/model`.
+Without a key, the `zdr-router` models do not appear in `/model`.
 
-| Environment variable | Meaning                                                                                                                               |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `HAI_API_KEY`        | API key, used when no key was saved with `/login`                                                                                     |
-| `HAI_BASE_URL`       | API root without `/v1` (default `https://api.router.hello.ai`). The extension appends `/v1`. Set it to route requests through a proxy |
+| Environment variable  | Meaning                                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `ZDR_ROUTER_API_KEY`  | API key, used when no key was saved with `/login`                                                                                     |
+| `ZDR_ROUTER_BASE_URL` | API root without `/v1` (default `https://api.router.hello.ai`). The extension appends `/v1`. Set it to route requests through a proxy |
 
 ### Behind a credential-injecting proxy
 
 When pi runs in a sandbox whose proxy adds the real key to each request, pi
-should only see a placeholder token in `HAI_API_KEY` and the proxy URL in
-`HAI_BASE_URL`. In that setup, do not save a HelloCloud key with `/login`: a
-saved key takes precedence over `HAI_API_KEY`, and it is stored in
-`~/.pi/agent/auth.json`, where processes in the sandbox can read it.
+should only see a placeholder token in `ZDR_ROUTER_API_KEY` and the proxy URL
+in `ZDR_ROUTER_BASE_URL`. In that setup, do not save a HelloCloud key with
+`/login`: a saved key takes precedence over `ZDR_ROUTER_API_KEY`, and it is
+stored in `~/.pi/agent/auth.json`, where processes in the sandbox can read it.
 
 ## Models
 

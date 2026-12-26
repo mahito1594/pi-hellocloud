@@ -10,7 +10,7 @@ function nonBlank(value: string | undefined): string | undefined {
 
 /**
  * API key auth for HelloCloud: the key saved with `/login` first, then the
- * `HAI_API_KEY` environment variable. Without either, `resolve` returns
+ * `ZDR_ROUTER_API_KEY` environment variable. Without either, `resolve` returns
  * `undefined`, which pi treats as "not configured"; there is no keyless mode.
  */
 export function createApiKeyAuth(): ApiKeyAuth {
