@@ -10,6 +10,12 @@ updates:
           - "*"
         update-types:
           - patch
+      # pi-coding-agent depends on pi-ai, so bumping only one splits pi-ai into
+      # two versions in node_modules and breaks type checking.
+      pi:
+        patterns:
+          - "@earendil-works/pi-ai"
+          - "@earendil-works/pi-coding-agent"
     # Biome updates can require config migration and formatting changes, so
     # update it manually with `pnpm update-biome`.
     ignore:
