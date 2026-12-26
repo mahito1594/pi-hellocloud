@@ -9,12 +9,7 @@
 
 /** A `reasoning_effort` value that HelloCloud accepts for some model. */
 export type ReasoningEffort =
-  | "none"
-  | "minimal"
-  | "low"
-  | "medium"
-  | "high"
-  | "xhigh";
+  "none" | "minimal" | "low" | "medium" | "high" | "xhigh";
 
 export interface CatalogEntry {
   /** Output token limit per request ("出力上限" in the docs table). */
