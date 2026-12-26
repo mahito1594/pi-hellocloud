@@ -17,9 +17,9 @@ const signal = new AbortController().signal;
 describe("resolve", () => {
   const auth = createApiKeyAuth();
 
-  test("prefers the key saved with /login over HAI_API_KEY", async () => {
+  test("prefers the key saved with /login over ZDR_ROUTER_API_KEY", async () => {
     const result = await auth.resolve({
-      ctx: authContext({ HAI_API_KEY: "hello_env" }),
+      ctx: authContext({ ZDR_ROUTER_API_KEY: "hello_env" }),
       credential: { type: "api_key", key: "hello_stored" },
       signal,
     });
@@ -27,18 +27,18 @@ describe("resolve", () => {
     expect(result?.source).toBe("stored credential");
   });
 
-  test("falls back to HAI_API_KEY without a saved key", async () => {
+  test("falls back to ZDR_ROUTER_API_KEY without a saved key", async () => {
     const result = await auth.resolve({
-      ctx: authContext({ HAI_API_KEY: "hello_env" }),
+      ctx: authContext({ ZDR_ROUTER_API_KEY: "hello_env" }),
       signal,
     });
     expect(result?.auth.apiKey).toBe("hello_env");
-    expect(result?.source).toBe("HAI_API_KEY");
+    expect(result?.source).toBe("ZDR_ROUTER_API_KEY");
   });
 
-  test("falls back to HAI_API_KEY when the saved key is blank", async () => {
+  test("falls back to ZDR_ROUTER_API_KEY when the saved key is blank", async () => {
     const result = await auth.resolve({
-      ctx: authContext({ HAI_API_KEY: "hello_env" }),
+      ctx: authContext({ ZDR_ROUTER_API_KEY: "hello_env" }),
       credential: { type: "api_key", key: " " },
       signal,
     });
@@ -50,7 +50,7 @@ describe("resolve", () => {
       auth.resolve({ ctx: authContext({}), signal }),
     ).resolves.toBeUndefined();
     await expect(
-      auth.resolve({ ctx: authContext({ HAI_API_KEY: "" }), signal }),
+      auth.resolve({ ctx: authContext({ ZDR_ROUTER_API_KEY: "" }), signal }),
     ).resolves.toBeUndefined();
   });
 
@@ -59,7 +59,7 @@ describe("resolve", () => {
     controller.abort();
     await expect(
       auth.resolve({
-        ctx: authContext({ HAI_API_KEY: "hello_env" }),
+        ctx: authContext({ ZDR_ROUTER_API_KEY: "hello_env" }),
         signal: controller.signal,
       }),
     ).rejects.toThrow();

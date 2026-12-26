@@ -7,7 +7,7 @@ import {
 } from "./catalog.ts";
 import { PROVIDER_ID } from "./config.ts";
 
-export type HaiModel = Model<"openai-completions">;
+export type HelloCloudModel = Model<"openai-completions">;
 
 /**
  * A model as kept in memory and in pi's models store: everything except
@@ -15,7 +15,7 @@ export type HaiModel = Model<"openai-completions">;
  * models. The URL of a local proxy changes on every start, so it must not be
  * persisted.
  */
-export type StoredModel = Omit<HaiModel, "baseUrl">;
+export type StoredModel = Omit<HelloCloudModel, "baseUrl">;
 
 type InputModality = StoredModel["input"][number];
 
@@ -208,6 +208,6 @@ export function restoreStoredModels(
 export function withBaseUrl(
   models: readonly StoredModel[],
   baseUrl: string,
-): HaiModel[] {
+): HelloCloudModel[] {
   return models.map((model) => ({ ...model, baseUrl }));
 }

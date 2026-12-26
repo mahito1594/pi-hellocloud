@@ -18,15 +18,16 @@ when you raise those versions.
   `openAICompletionsApi()` in `@earendil-works/pi-ai/compat`.
   (`pi-coding-agent/dist/core/extensions/loader.js`)
 - `pi.registerProvider()` with a complete `Provider` object registers a native
-  provider. When `~/.pi/agent/models.json` also defines `hai`, pi composes the
-  two definitions, so a leftover entry there changes what pi registers.
+  provider. When `~/.pi/agent/models.json` also defines `zdr-router`,
+  pi composes the two definitions, so a leftover entry there changes what pi
+  registers.
 
 ## Auth
 
 - `pi auth login` lists an API-key provider only when its
   `auth.apiKey.login` is defined. (`pi-ai/dist/auth/types.d.ts`)
 - `ApiKeyAuth.resolve()` receives the key saved with `/login` as
-  `credential`. Reading `HAI_API_KEY` is the provider's job.
+  `credential`. Reading `ZDR_ROUTER_API_KEY` is the provider's job.
 - When `resolve()` returns `undefined`, pi treats the provider as not
   configured: it resolves no auth and skips the network phase of
   `refreshModels`.
@@ -40,8 +41,8 @@ when you raise those versions.
   `allowNetwork: false` and the stored credential, to restore the models
   store, and then, only when the provider is configured, with
   `allowNetwork: true`. In the network phase, `context.credential` comes from
-  `resolve()`, so it carries the `HAI_API_KEY` key as well as a stored one.
-  (`pi-ai/dist/models.js`, `runProviderRefreshPhase`)
+  `resolve()`, so it carries the `ZDR_ROUTER_API_KEY` key as well as a stored
+  one. (`pi-ai/dist/models.js`, `runProviderRefreshPhase`)
 - `context.baseUrl` is the registered provider's `baseUrl`, including
   overrides that pi applies from its configuration.
 - pi-ai's contract for `refreshModels` says that implementations retain their

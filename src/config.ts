@@ -1,5 +1,5 @@
-/** Provider ID under which HelloCloud models appear in pi (`hai/<model id>`). */
-export const PROVIDER_ID = "hai";
+/** Provider ID of HelloCloud models in pi (`zdr-router/<model id>`). */
+export const PROVIDER_ID = "zdr-router";
 
 /** Display name of the provider in pi. */
 export const PROVIDER_NAME = "HelloCloud";
@@ -12,10 +12,10 @@ export const PROVIDER_NAME = "HelloCloud";
 export const DEFAULT_BASE_URL = "https://api.router.hello.ai";
 
 /** Overrides {@link DEFAULT_BASE_URL}, for example with a local proxy URL. */
-export const BASE_URL_ENV = "HAI_BASE_URL";
+export const BASE_URL_ENV = "ZDR_ROUTER_BASE_URL";
 
 /** Fallback API key source when no key was saved with `/login`. */
-export const API_KEY_ENV = "HAI_API_KEY";
+export const API_KEY_ENV = "ZDR_ROUTER_API_KEY";
 
 /** How long a fetched model list is reused before `/v1/models` is fetched again. */
 export const MODELS_TTL_MS = 4 * 60 * 60 * 1000;
@@ -23,11 +23,11 @@ export const MODELS_TTL_MS = 4 * 60 * 60 * 1000;
 /**
  * Returns the OpenAI-compatible base URL (the API root plus `/v1`).
  *
- * An unset or blank `HAI_BASE_URL` selects {@link DEFAULT_BASE_URL}. Trailing
- * slashes are removed before `/v1` is appended. A value that is not an http(s)
- * URL throws instead of falling back to the default, because silently sending
- * requests to a different host than the one configured would bypass a proxy
- * the user meant to use.
+ * An unset or blank `ZDR_ROUTER_BASE_URL` selects {@link DEFAULT_BASE_URL}.
+ * Trailing slashes are removed before `/v1` is appended. A value that is not an
+ * http(s) URL throws instead of falling back to the default, because silently
+ * sending requests to a different host than the one configured would bypass a
+ * proxy the user meant to use.
  */
 export function resolveApiBaseUrl(
   env: Readonly<Record<string, string | undefined>>,

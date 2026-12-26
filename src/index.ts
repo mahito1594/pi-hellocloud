@@ -1,20 +1,21 @@
 /**
  * Pi extension that registers HelloCloud (https://router.hello.ai/docs) as the
- * model provider `hai`, so that `pi --model hai/<model id>` works.
+ * model provider `zdr-router`, so that `pi --model zdr-router/<model id>`
+ * works.
  *
  * Configuration:
- * - API key: the key saved with `/login` (provider `hai`) is used first, then
- *   the `HAI_API_KEY` environment variable. Without either, the provider is
- *   not configured.
- * - `HAI_BASE_URL` (optional): the API root without `/v1`. Defaults to
+ * - API key: the key saved with `/login` (provider `zdr-router`) is used
+ *   first, then the `ZDR_ROUTER_API_KEY` environment variable. Without either,
+ *   the provider is not configured.
+ * - `ZDR_ROUTER_BASE_URL` (optional): the API root without `/v1`. Defaults to
  *   https://api.router.hello.ai. The extension appends `/v1`.
  *
  * Running pi behind a credential-injecting proxy (such as nono's reverse
- * proxy), where pi only sees a placeholder token in `HAI_API_KEY` and the
- * proxy URL in `HAI_BASE_URL`: do NOT save a HelloCloud key with `/login`.
- * A saved key takes precedence over `HAI_API_KEY`, and it is written to
- * `~/.pi/agent/auth.json`, which processes inside the sandbox can read, so the
- * real key would no longer be hidden from the sandbox.
+ * proxy), where pi only sees a placeholder token in `ZDR_ROUTER_API_KEY` and
+ * the proxy URL in `ZDR_ROUTER_BASE_URL`: do NOT save a HelloCloud key with
+ * `/login`. A saved key takes precedence over `ZDR_ROUTER_API_KEY`, and it is
+ * written to `~/.pi/agent/auth.json`, which processes inside the sandbox can
+ * read, so the real key would no longer be hidden from the sandbox.
  */
 import type { Provider } from "@earendil-works/pi-ai";
 import {
@@ -31,7 +32,7 @@ import {
 } from "./models.ts";
 import { createRefreshModels } from "./refresh.ts";
 
-export interface HaiProviderOptions {
+export interface HelloCloudProviderOptions {
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly fetch: typeof globalThis.fetch;
   readonly now: () => number;
@@ -39,7 +40,9 @@ export interface HaiProviderOptions {
   readonly streams: ProviderStreams;
 }
 
-export function createHaiProvider(options: HaiProviderOptions): Provider {
+export function createHelloCloudProvider(
+  options: HelloCloudProviderOptions,
+): Provider {
   const baseUrl = resolveApiBaseUrl(options.env);
   let models: StoredModel[] = buildFallbackModels();
   return {
@@ -65,7 +68,7 @@ export function createHaiProvider(options: HaiProviderOptions): Provider {
 
 export default function (pi: ExtensionAPI): void {
   pi.registerProvider(
-    createHaiProvider({
+    createHelloCloudProvider({
       env: process.env,
       fetch: (input, init) => globalThis.fetch(input, init),
       now: () => Date.now(),

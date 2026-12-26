@@ -96,7 +96,7 @@ describe("buildModelsFromApi", () => {
       id: "deepseek-v4.1-flash-1017",
       name: "deepseek-v4.1-flash-1017",
       api: "openai-completions",
-      provider: "hai",
+      provider: "zdr-router",
       contextWindow: 1_048_576,
       maxTokens: 384_000,
       input: ["text", "image"],
@@ -263,10 +263,10 @@ describe("withBaseUrl", () => {
   test("adds the provider's base URL to every model", () => {
     const models = withBaseUrl(
       modelsFromFixture(),
-      "http://127.0.0.1:9/hai/v1",
+      "http://127.0.0.1:9/proxy/v1",
     );
     expect(new Set(models.map((model) => model.baseUrl))).toEqual(
-      new Set(["http://127.0.0.1:9/hai/v1"]),
+      new Set(["http://127.0.0.1:9/proxy/v1"]),
     );
   });
 });

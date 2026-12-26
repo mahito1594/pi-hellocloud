@@ -2,8 +2,8 @@
 
 This repository is a [pi](https://github.com/earendil-works/pi) package that
 registers HelloCloud (<https://router.hello.ai/docs>) as the model provider
-`hai`. This file is for anyone (human or agent) changing the extension: it
-describes how to work in the repository and the design rules the code keeps.
+`zdr-router`. This file is for anyone (human or agent) changing the extension:
+it describes how to work in the repository and the design rules the code keeps.
 
 ## Development
 
