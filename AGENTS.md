@@ -11,14 +11,15 @@ Pi loads the extension with jiti and runs the TypeScript sources directly, so
 the package has no build step and no `dist/`. `package.json` points
 `pi.extensions` at `./src/index.ts`.
 
-| Command          | What it does                                                |
-| ---------------- | ----------------------------------------------------------- |
-| `pnpm install`   | Installs the dev dependencies (mise provides Node and pnpm) |
-| `pnpm typecheck` | Runs `tsc --noEmit`                                         |
-| `pnpm lint`      | Runs `biome check` (lint and format check)                  |
-| `pnpm format`    | Runs `biome check --write`                                  |
-| `pnpm test`      | Runs `vitest run`                                           |
-| `pnpm check`     | Runs typecheck, lint, and test in order                     |
+| Command             | What it does                                                  |
+| ------------------- | ------------------------------------------------------------- |
+| `pnpm install`      | Installs the dev dependencies (mise provides Node and pnpm)   |
+| `pnpm typecheck`    | Runs `tsc --noEmit`                                           |
+| `pnpm lint`         | Runs `biome check` (lint and format check)                    |
+| `pnpm format`       | Runs `biome check --write`                                    |
+| `pnpm update-biome` | Updates Biome, migrates its config, and reformats the sources |
+| `pnpm test`         | Runs `vitest run`                                             |
+| `pnpm check`        | Runs typecheck, lint, and test in order                       |
 
 `pnpm check` is the definition of done: every change must pass it. GitHub
 Actions runs it on pushes to `main` and on pull requests
@@ -37,6 +38,10 @@ Write code, comments, documentation, and commit messages in English. Commit
 messages follow Conventional Commits so that releases can later be automated
 from them, and user-visible changes go into `CHANGELOG.md`, which pi shows
 after a package update.
+
+Biome updates can change the configuration schema and formatter output, so
+Dependabot ignores `@biomejs/biome`. Update it with `pnpm update-biome` and
+commit the resulting `biome.json` and source formatting changes together.
 
 ## Dependencies
 
