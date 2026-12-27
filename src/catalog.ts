@@ -2,7 +2,7 @@
  * What the HelloCloud API does not report about its models: output limits and
  * accepted `reasoning_effort` values, plus which models to hide.
  *
- * Transcribed from https://router.hello.ai/docs/models/ on 2026-12-08. The
+ * Transcribed from https://router.hello.ai/docs/models/ on 2026-12-27. The
  * fallback context windows and input types were copied from the
  * `GET /v1/models` response of the same day.
  */
@@ -42,21 +42,22 @@ export const CATALOG: Readonly<Record<string, CatalogEntry>> = {
     reasoningEfforts: ALL_EFFORTS,
     noneMeansLow: true,
   },
-  "kimi-k2.6": { maxTokens: 16_384, reasoningEfforts: ALL_EFFORTS },
   "deepseek-v4.1-flash-1017": {
     maxTokens: 384_000,
     reasoningEfforts: ALL_EFFORTS,
   },
+  "muse-glimmer-1.5-30b": { maxTokens: 16_384, reasoningEfforts: ALL_EFFORTS },
   "gemma-4-31b-it": { maxTokens: 262_141, reasoningEfforts: ALL_EFFORTS },
-  "llm-jp-4.1-33b-thinking": {
+  "llm-jp-4.2-8b-thinking": {
     maxTokens: 16_384,
     reasoningEfforts: ALL_EFFORTS,
   },
-  "qwen3.8-flash-next": { maxTokens: 128_000, reasoningEfforts: ALL_EFFORTS },
-  "qwen4-35b-a3b": {
-    maxTokens: 131_072,
-    reasoningEfforts: ["none", "low", "high", "xhigh"],
+  "deepseek-v4.1-flash-1214": {
+    maxTokens: 393_216,
+    reasoningEfforts: ALL_EFFORTS,
   },
+  "qwen3.8-flash-next": { maxTokens: 128_000, reasoningEfforts: ALL_EFFORTS },
+  "qwen4-35b-a3b": { maxTokens: 32_768, reasoningEfforts: ALL_EFFORTS },
   "glm-5.3-flash": {
     maxTokens: 128_000,
     reasoningEfforts: ALL_EFFORTS,
@@ -90,19 +91,28 @@ export interface FallbackEntry {
  */
 export const FALLBACK_MODELS: readonly FallbackEntry[] = [
   { id: "glm-5.3", contextWindow: 1_000_000, input: ["text"] },
-  { id: "kimi-k2.6", contextWindow: 262_144, input: ["text", "image"] },
   {
     id: "deepseek-v4.1-flash-1017",
     contextWindow: 1_048_576,
     input: ["text", "image"],
   },
+  {
+    id: "muse-glimmer-1.5-30b",
+    contextWindow: 1_032_176,
+    input: ["text", "image"],
+  },
   { id: "gemma-4-31b-it", contextWindow: 262_144, input: ["text", "image"] },
-  { id: "llm-jp-4.1-33b-thinking", contextWindow: 65_536, input: ["text"] },
+  { id: "llm-jp-4.2-8b-thinking", contextWindow: 49_152, input: ["text"] },
+  {
+    id: "deepseek-v4.1-flash-1214",
+    contextWindow: 1_048_576,
+    input: ["text", "image"],
+  },
   {
     id: "qwen3.8-flash-next",
     contextWindow: 262_144,
     input: ["text", "image"],
   },
-  { id: "qwen4-35b-a3b", contextWindow: 917_504, input: ["text", "image"] },
+  { id: "qwen4-35b-a3b", contextWindow: 1_015_808, input: ["text", "image"] },
   { id: "glm-5.3-flash", contextWindow: 1_000_000, input: ["text", "image"] },
 ];

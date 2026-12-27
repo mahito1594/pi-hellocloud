@@ -6,6 +6,7 @@ import {
   buildFallbackModels,
   buildModel,
   buildModelsFromApi,
+  buildThinkingLevelMap,
   parseModelsResponse,
   restoreStoredModels,
   type StoredModel,
@@ -14,7 +15,7 @@ import {
 
 const fixture: unknown = JSON.parse(
   readFileSync(
-    new URL("./fixtures/v1-models-2026-12-08.json", import.meta.url),
+    new URL("./fixtures/v1-models-2026-12-27.json", import.meta.url),
     "utf8",
   ),
 );
@@ -40,7 +41,7 @@ function thinkingLevels(model: StoredModel): string[] {
 describe("parseModelsResponse", () => {
   test("keeps every entry with an id, including ones without metadata", () => {
     const entries = parseModelsResponse(fixture);
-    expect(entries).toHaveLength(15);
+    expect(entries).toHaveLength(19);
     expect(entries.find((entry) => entry.id === "test")).toEqual({
       id: "test",
     });
@@ -71,10 +72,11 @@ describe("buildModelsFromApi", () => {
     const ids = modelsFromFixture().map((model) => model.id);
     expect(ids).toEqual([
       "glm-5.3",
-      "kimi-k2.6",
       "deepseek-v4.1-flash-1017",
+      "muse-glimmer-1.5-30b",
       "gemma-4-31b-it",
-      "llm-jp-4.1-33b-thinking",
+      "llm-jp-4.2-8b-thinking",
+      "deepseek-v4.1-flash-1214",
       "qwen3.8-flash-next",
       "qwen4-35b-a3b",
       "glm-5.3-flash",
@@ -151,8 +153,16 @@ describe("thinking levels", () => {
     }
   });
 
-  test("offers only the accepted values for qwen4-35b-a3b", () => {
-    const model = byId(modelsFromFixture(), "qwen4-35b-a3b");
+  test("offers only the values a model accepts", () => {
+    const thinkingLevelMap = buildThinkingLevelMap({
+      maxTokens: 1,
+      reasoningEfforts: ["none", "low", "high", "xhigh"],
+    });
+    const model = {
+      ...buildModel({ id: "partial-model" }),
+      reasoning: true,
+      thinkingLevelMap,
+    };
     expect(thinkingLevels(model)).toEqual(["off", "low", "high", "xhigh"]);
   });
 
@@ -206,7 +216,7 @@ describe("models missing from the catalog", () => {
 });
 
 describe("buildFallbackModels", () => {
-  test("matches the models built from the 2026-12-08 API response", () => {
+  test("matches the models built from the 2026-12-27 API response", () => {
     expect(buildFallbackModels()).toEqual(modelsFromFixture());
   });
 
@@ -232,24 +242,28 @@ describe("restoreStoredModels", () => {
     const restored = restoreStoredModels([
       {
         id: "qwen4-35b-a3b",
-        contextWindow: 917_504,
+        contextWindow: 1_015_808,
         input: ["text"],
         maxTokens: 1,
-        thinkingLevelMap: { minimal: "minimal" },
+        thinkingLevelMap: { minimal: null },
       },
     ]);
-    expect(restored?.[0]?.maxTokens).toBe(131_072);
-    expect(restored?.[0]?.thinkingLevelMap?.minimal).toBeNull();
+    expect(restored?.[0]?.maxTokens).toBe(32_768);
+    expect(restored?.[0]?.thinkingLevelMap?.minimal).toBe("minimal");
   });
 
   test("ignores a stored baseUrl, malformed entries, and excluded models", () => {
     const restored = restoreStoredModels([
-      { id: "kimi-k2.6", baseUrl: "http://127.0.0.1:1/old", contextWindow: 1 },
+      {
+        id: "stored-model",
+        baseUrl: "http://127.0.0.1:1/old",
+        contextWindow: 1,
+      },
       { id: "glm-5.3-uncensored" },
       { name: "no id" },
       "garbage",
     ]);
-    expect(restored?.map((model) => model.id)).toEqual(["kimi-k2.6"]);
+    expect(restored?.map((model) => model.id)).toEqual(["stored-model"]);
     expect(restored?.[0]).not.toHaveProperty("baseUrl");
   });
 

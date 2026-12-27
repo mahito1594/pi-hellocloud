@@ -57,11 +57,11 @@
       }
     },
     {
-      "id": "kimi-k2.6",
+      "id": "muse-glimmer-1.5-30b-uncensored",
       "object": "model",
       "created": 0,
       "owned_by": "hai",
-      "context_length": 262144,
+      "context_length": 1032176,
       "architecture": {
         "input_modalities": ["text", "image"],
         "output_modalities": ["text"]
@@ -72,7 +72,7 @@
       "object": "model",
       "created": 0,
       "owned_by": "hai",
-      "context_length": 245760,
+      "context_length": 229376,
       "architecture": {
         "input_modalities": ["text", "image"],
         "output_modalities": ["text"]
@@ -90,6 +90,28 @@
       }
     },
     {
+      "id": "qwen4-35b-a3b-uncensored",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 1015808,
+      "architecture": {
+        "input_modalities": ["text", "image"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "muse-glimmer-1.5-30b",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 1032176,
+      "architecture": {
+        "input_modalities": ["text", "image"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
       "id": "gemma-4-31b-it",
       "object": "model",
       "created": 0,
@@ -101,13 +123,35 @@
       }
     },
     {
-      "id": "llm-jp-4.1-33b-thinking",
+      "id": "llm-jp-4.2-8b-thinking",
       "object": "model",
       "created": 0,
       "owned_by": "hai",
-      "context_length": 65536,
+      "context_length": 49152,
       "architecture": {
         "input_modalities": ["text"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214-uncensored",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 1048576,
+      "architecture": {
+        "input_modalities": ["text"],
+        "output_modalities": ["text"]
+      }
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "object": "model",
+      "created": 0,
+      "owned_by": "hai",
+      "context_length": 1048576,
+      "architecture": {
+        "input_modalities": ["text", "image"],
         "output_modalities": ["text"]
       }
     },
@@ -127,7 +171,7 @@
       "object": "model",
       "created": 0,
       "owned_by": "hai",
-      "context_length": 917504,
+      "context_length": 1015808,
       "architecture": {
         "input_modalities": ["text", "image"],
         "output_modalities": ["text"]

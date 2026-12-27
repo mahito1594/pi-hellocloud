@@ -10,7 +10,7 @@ import { buildFallbackModels, type StoredModel } from "../src/models.ts";
 import { createRefreshModels } from "../src/refresh.ts";
 
 const fixtureText = readFileSync(
-  new URL("./fixtures/v1-models-2026-12-08.json", import.meta.url),
+  new URL("./fixtures/v1-models-2026-12-27.json", import.meta.url),
   "utf8",
 );
 
@@ -19,7 +19,7 @@ const API_BASE_URL = "https://api.router.hello.ai/v1";
 
 const storedEntry = (checkedAt?: number): ModelsStoreEntry => ({
   models: [
-    { id: "kimi-k2.6", contextWindow: 262_144, input: ["text", "image"] },
+    { id: "stored-model", contextWindow: 262_144, input: ["text", "image"] },
   ] as unknown as ModelsStoreEntry["models"],
   ...(checkedAt === undefined ? {} : { checkedAt }),
 });
@@ -81,7 +81,7 @@ describe("offline phase", () => {
   test("restores the stored list without touching the network", async () => {
     const h = harness(okResponse);
     await h.refresh(h.context({ allowNetwork: false, stored: storedEntry(0) }));
-    expect(ids(h.current())).toEqual(["kimi-k2.6"]);
+    expect(ids(h.current())).toEqual(["stored-model"]);
     expect(h.fetch).not.toHaveBeenCalled();
   });
 
@@ -100,7 +100,7 @@ describe("network phase", () => {
       h.context({ stored: storedEntry(NOW - MODELS_TTL_MS + 1000) }),
     );
     expect(h.fetch).not.toHaveBeenCalled();
-    expect(ids(h.current())).toEqual(["kimi-k2.6"]);
+    expect(ids(h.current())).toEqual(["stored-model"]);
   });
 
   test("fetches when forced even if the stored list is fresh", async () => {
@@ -120,10 +120,10 @@ describe("network phase", () => {
       "Bearer hello_secret",
     );
 
-    expect(ids(h.current())).toHaveLength(8);
+    expect(ids(h.current())).toHaveLength(9);
     const persisted = h.publications.find((p) => p.persist)?.persist;
     expect(persisted?.checkedAt).toBe(NOW);
-    expect(persisted?.models).toHaveLength(8);
+    expect(persisted?.models).toHaveLength(9);
     const saved = JSON.stringify(persisted);
     expect(saved).not.toContain("baseUrl");
     expect(saved).not.toContain("hello_secret");
@@ -140,7 +140,7 @@ describe("network phase", () => {
   test("still uses the fetched list when saving it fails", async () => {
     const h = harness(okResponse, { failPersist: true });
     await h.refresh(h.context({}));
-    expect(ids(h.current())).toHaveLength(8);
+    expect(ids(h.current())).toHaveLength(9);
   });
 
   test.each([
@@ -166,7 +166,7 @@ describe("network phase", () => {
     const stored = storedEntry(NOW - MODELS_TTL_MS - 1);
     await h.refresh(h.context({ allowNetwork: false, stored }));
     await expect(h.refresh(h.context({ stored }))).resolves.toBeUndefined();
-    expect(ids(h.current())).toEqual(["kimi-k2.6"]);
+    expect(ids(h.current())).toEqual(["stored-model"]);
     expect(h.publications.some((p) => p.persist)).toBe(false);
   });
 
