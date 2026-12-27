@@ -34,10 +34,11 @@ Formatting settings (2-space indentation, LF, final newline) live in
 Keep formatting settings out of `biome.json`, because Biome gives settings in
 `biome.json` precedence over `.editorconfig` and the two would drift.
 
-Write code, comments, documentation, and commit messages in English. Commit
-messages follow Conventional Commits so that releases can later be automated
-from them, and user-visible changes go into `CHANGELOG.md`, which pi shows
-after a package update.
+Write code, comments, documentation, and commit messages in English. Follow
+Conventional Commits, so that release-please can derive the next version and
+`CHANGELOG.md` from the commit messages. pi shows the new changelog entries
+after a package update. Do not edit `CHANGELOG.md` by hand; describe a
+user-visible change in a `feat` or `fix` commit.
 
 Biome updates can change the configuration schema and formatter output, so
 Dependabot ignores `@biomejs/biome`. Update it with `pnpm update-biome` and
