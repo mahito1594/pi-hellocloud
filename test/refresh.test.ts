@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import type {
   ModelsPublication,
   ModelsStoreEntry,
@@ -9,10 +8,11 @@ import { MODELS_TTL_MS } from "../src/config.ts";
 import { buildFallbackModels, type StoredModel } from "../src/models.ts";
 import { createRefreshModels } from "../src/refresh.ts";
 
-const fixtureText = readFileSync(
-  new URL("./fixtures/v1-models-2026-12-27.json", import.meta.url),
-  "utf8",
-);
+const responseText = JSON.stringify({
+  object: "list",
+  data: [{ id: "first-model" }, { id: "second-model" }],
+});
+const FETCHED_IDS = ["first-model", "second-model"];
 
 const NOW = 1_800_000_000_000;
 const API_BASE_URL = "https://api.router.hello.ai/v1";
@@ -72,7 +72,7 @@ function harness(
 }
 
 const okResponse = async (): Promise<Response> =>
-  new Response(fixtureText, { status: 200 });
+  new Response(responseText, { status: 200 });
 
 const ids = (models: StoredModel[] | undefined): string[] | undefined =>
   models?.map((model) => model.id);
@@ -120,10 +120,10 @@ describe("network phase", () => {
       "Bearer hello_secret",
     );
 
-    expect(ids(h.current())).toHaveLength(9);
+    expect(ids(h.current())).toEqual(FETCHED_IDS);
     const persisted = h.publications.find((p) => p.persist)?.persist;
     expect(persisted?.checkedAt).toBe(NOW);
-    expect(persisted?.models).toHaveLength(9);
+    expect(persisted?.models.map((model) => model.id)).toEqual(FETCHED_IDS);
     const saved = JSON.stringify(persisted);
     expect(saved).not.toContain("baseUrl");
     expect(saved).not.toContain("hello_secret");
@@ -140,7 +140,7 @@ describe("network phase", () => {
   test("still uses the fetched list when saving it fails", async () => {
     const h = harness(okResponse, { failPersist: true });
     await h.refresh(h.context({}));
-    expect(ids(h.current())).toHaveLength(9);
+    expect(ids(h.current())).toEqual(FETCHED_IDS);
   });
 
   test.each([
@@ -157,7 +157,7 @@ describe("network phase", () => {
     [
       "a list without chat models",
       async () =>
-        new Response(JSON.stringify({ data: [{ id: "test" }] }), {
+        new Response(JSON.stringify({ data: [{ id: "chat-uncensored" }] }), {
           status: 200,
         }),
     ],

@@ -1,9 +1,12 @@
-import { readFileSync } from "node:fs";
 import { getSupportedThinkingLevels, type Model } from "@earendil-works/pi-ai";
 import { describe, expect, test } from "vitest";
-import { CATALOG, FALLBACK_MODELS } from "../src/catalog.ts";
 import {
-  buildFallbackModels,
+  CATALOG,
+  type CatalogEntry,
+  EXCLUDED_MODEL_IDS,
+  FALLBACK_MODELS,
+} from "../src/catalog.ts";
+import {
   buildModel,
   buildModelsFromApi,
   buildThinkingLevelMap,
@@ -13,24 +16,12 @@ import {
   withBaseUrl,
 } from "../src/models.ts";
 
-const fixture: unknown = JSON.parse(
-  readFileSync(
-    new URL("./fixtures/v1-models-2026-12-27.json", import.meta.url),
-    "utf8",
-  ),
-);
-
 const BASE_URL = "https://api.router.hello.ai/v1";
 
-function modelsFromFixture(): StoredModel[] {
-  return buildModelsFromApi(parseModelsResponse(fixture));
-}
-
-function byId(models: readonly StoredModel[], id: string): StoredModel {
-  const model = models.find((candidate) => candidate.id === id);
-  if (!model) throw new Error(`model ${id} not found`);
-  return model;
-}
+// Applying the catalog is checked against every entry, so that no test names a
+// model that HelloCloud may retire.
+const catalogEntries = Object.entries(CATALOG);
+const excludedEntries = [...EXCLUDED_MODEL_IDS].map((id) => ({ id }));
 
 function thinkingLevels(model: StoredModel): string[] {
   const [withUrl] = withBaseUrl([model], BASE_URL);
@@ -39,12 +30,32 @@ function thinkingLevels(model: StoredModel): string[] {
 }
 
 describe("parseModelsResponse", () => {
-  test("keeps every entry with an id, including ones without metadata", () => {
-    const entries = parseModelsResponse(fixture);
-    expect(entries).toHaveLength(19);
-    expect(entries.find((entry) => entry.id === "test")).toEqual({
-      id: "test",
-    });
+  test("reads the fields it uses and keeps entries that only have an id", () => {
+    expect(
+      parseModelsResponse({
+        object: "list",
+        data: [
+          {
+            id: "chat",
+            object: "model",
+            context_length: 200_000,
+            architecture: {
+              input_modalities: ["text", "image"],
+              output_modalities: ["text"],
+            },
+          },
+          { id: "bare", object: "model" },
+        ],
+      }),
+    ).toEqual([
+      {
+        id: "chat",
+        contextLength: 200_000,
+        inputModalities: ["text", "image"],
+        outputModalities: ["text"],
+      },
+      { id: "bare" },
+    ]);
   });
 
   test("rejects a body without a data array", () => {
@@ -69,18 +80,13 @@ describe("parseModelsResponse", () => {
 
 describe("buildModelsFromApi", () => {
   test("drops uncensored, translation-only, and trial models", () => {
-    const ids = modelsFromFixture().map((model) => model.id);
-    expect(ids).toEqual([
-      "glm-5.3",
-      "deepseek-v4.1-flash-1017",
-      "muse-glimmer-1.5-30b",
-      "gemma-4-31b-it",
-      "llm-jp-4.2-8b-thinking",
-      "deepseek-v4.1-flash-1214",
-      "qwen3.8-flash-next",
-      "qwen4-35b-a3b",
-      "glm-5.3-flash",
-    ]);
+    expect(
+      buildModelsFromApi([
+        { id: "chat" },
+        { id: "chat-uncensored" },
+        ...excludedEntries,
+      ]).map((model) => model.id),
+    ).toEqual(["chat"]);
   });
 
   test("drops models that do not output text", () => {
@@ -93,43 +99,47 @@ describe("buildModelsFromApi", () => {
   });
 
   test("takes the context window from the API and the output limit from the catalog", () => {
-    const model = byId(modelsFromFixture(), "deepseek-v4.1-flash-1017");
-    expect(model).toMatchObject({
-      id: "deepseek-v4.1-flash-1017",
-      name: "deepseek-v4.1-flash-1017",
-      api: "openai-completions",
-      provider: "zdr-router",
-      contextWindow: 1_048_576,
-      maxTokens: 384_000,
-      input: ["text", "image"],
-      reasoning: true,
-      cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-    });
-    expect(model).not.toHaveProperty("baseUrl");
-    expect(model).not.toHaveProperty("compat");
+    for (const [id, entry] of catalogEntries) {
+      const [model] = buildModelsFromApi([{ id, contextLength: 1_234_567 }]);
+      expect(model).toMatchObject({
+        id,
+        name: id,
+        api: "openai-completions",
+        provider: "zdr-router",
+        contextWindow: 1_234_567,
+        maxTokens: entry.maxTokens,
+        reasoning: true,
+        thinkingLevelMap: buildThinkingLevelMap(entry),
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+      });
+      expect(model).not.toHaveProperty("baseUrl");
+      expect(model).not.toHaveProperty("compat");
+    }
   });
 
   test("keeps only text and image input", () => {
-    expect(byId(modelsFromFixture(), "gemma-4-31b-it").input).toEqual([
-      "text",
-      "image",
-    ]);
-    expect(byId(modelsFromFixture(), "glm-5.3").input).toEqual(["text"]);
+    expect(
+      buildModel({
+        id: "multimodal",
+        inputModalities: ["audio", "image", "text", "file"],
+      }).input,
+    ).toEqual(["text", "image"]);
   });
 });
 
 describe("thinking levels", () => {
+  const modelWith = (entry: CatalogEntry): StoredModel => ({
+    ...buildModel({ id: "synthetic-model" }),
+    reasoning: true,
+    thinkingLevelMap: buildThinkingLevelMap(entry),
+  });
+
   test("offers off through xhigh for a model that accepts every value", () => {
-    const model = byId(modelsFromFixture(), "deepseek-v4.1-flash-1017");
-    expect(thinkingLevels(model)).toEqual([
-      "off",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-    ]);
-    expect(model.thinkingLevelMap).toEqual({
+    const entry: CatalogEntry = {
+      maxTokens: 1,
+      reasoningEfforts: ["none", "minimal", "low", "medium", "high", "xhigh"],
+    };
+    expect(buildThinkingLevelMap(entry)).toEqual({
       off: "none",
       minimal: "minimal",
       low: "low",
@@ -138,41 +148,40 @@ describe("thinking levels", () => {
       xhigh: "xhigh",
       max: null,
     });
+    expect(thinkingLevels(modelWith(entry))).toEqual([
+      "off",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+    ]);
   });
 
-  test("offers no off for glm-5.3 models, which treat none as low", () => {
-    for (const id of ["glm-5.3", "glm-5.3-flash"]) {
-      const model = byId(modelsFromFixture(), id);
-      expect(thinkingLevels(model)).toEqual([
-        "minimal",
-        "low",
-        "medium",
-        "high",
-        "xhigh",
-      ]);
-    }
-  });
-
-  test("offers only the values a model accepts", () => {
-    const thinkingLevelMap = buildThinkingLevelMap({
+  test("offers no off for a model that treats none as low", () => {
+    const entry: CatalogEntry = {
       maxTokens: 1,
-      reasoningEfforts: ["none", "low", "high", "xhigh"],
-    });
-    const model = {
-      ...buildModel({ id: "partial-model" }),
-      reasoning: true,
-      thinkingLevelMap,
+      reasoningEfforts: ["none", "low", "high"],
+      noneMeansLow: true,
     };
-    expect(thinkingLevels(model)).toEqual(["off", "low", "high", "xhigh"]);
+    expect(thinkingLevels(modelWith(entry))).toEqual(["low", "high"]);
   });
 
-  test("never maps a level to a value the model does not accept", () => {
-    for (const model of modelsFromFixture()) {
-      const accepted = CATALOG[model.id]?.reasoningEfforts ?? [];
-      for (const value of Object.values(model.thinkingLevelMap ?? {})) {
-        if (value !== null) expect(accepted).toContain(value);
-      }
-    }
+  test("maps only the values a model accepts", () => {
+    expect(
+      buildThinkingLevelMap({
+        maxTokens: 1,
+        reasoningEfforts: ["none", "low", "high", "xhigh"],
+      }),
+    ).toEqual({
+      off: "none",
+      minimal: null,
+      low: "low",
+      medium: null,
+      high: "high",
+      xhigh: "xhigh",
+      max: null,
+    });
   });
 
   test("offers no thinking levels for a model missing from the catalog", () => {
@@ -216,40 +225,52 @@ describe("models missing from the catalog", () => {
 });
 
 describe("buildFallbackModels", () => {
-  test("matches the models built from the 2026-12-27 API response", () => {
-    expect(buildFallbackModels()).toEqual(modelsFromFixture());
-  });
-
-  test("covers every catalog model and includes deepseek-v4.1-flash-1017", () => {
+  test("lists exactly the catalog models", () => {
+    // Without models the other checks over the catalog would pass vacuously.
+    expect(FALLBACK_MODELS.length).toBeGreaterThan(0);
     expect(FALLBACK_MODELS.map((entry) => entry.id).sort()).toEqual(
       Object.keys(CATALOG).sort(),
     );
-    expect(buildFallbackModels().map((model) => model.id)).toContain(
-      "deepseek-v4.1-flash-1017",
-    );
+    // A catalog ID that matches an exclusion rule would be offered offline but
+    // dropped from a fetched list.
+    const entries = FALLBACK_MODELS.map(({ id }) => ({ id }));
+    expect(buildModelsFromApi(entries)).toHaveLength(FALLBACK_MODELS.length);
   });
 });
 
 describe("restoreStoredModels", () => {
   test("rebuilds the same models from what was stored", () => {
-    const models = modelsFromFixture();
+    const models = buildModelsFromApi([
+      ...catalogEntries.map(([id]) => ({
+        id,
+        contextLength: 200_000,
+        inputModalities: ["text", "image"],
+      })),
+      { id: "uncataloged-model" },
+    ]);
     expect(restoreStoredModels(JSON.parse(JSON.stringify(models)))).toEqual(
       models,
     );
   });
 
   test("applies the current catalog to stored models", () => {
-    const restored = restoreStoredModels([
-      {
-        id: "qwen4-35b-a3b",
-        contextWindow: 1_015_808,
-        input: ["text"],
-        maxTokens: 1,
-        thinkingLevelMap: { minimal: null },
-      },
-    ]);
-    expect(restored?.[0]?.maxTokens).toBe(32_768);
-    expect(restored?.[0]?.thinkingLevelMap?.minimal).toBe("minimal");
+    for (const [id, entry] of catalogEntries) {
+      const restored = restoreStoredModels([
+        {
+          id,
+          contextWindow: 200_000,
+          input: ["text"],
+          reasoning: false,
+          maxTokens: 1,
+          thinkingLevelMap: {},
+        },
+      ]);
+      expect(restored?.[0]).toMatchObject({
+        reasoning: true,
+        maxTokens: entry.maxTokens,
+        thinkingLevelMap: buildThinkingLevelMap(entry),
+      });
+    }
   });
 
   test("ignores a stored baseUrl, malformed entries, and excluded models", () => {
@@ -259,7 +280,7 @@ describe("restoreStoredModels", () => {
         baseUrl: "http://127.0.0.1:1/old",
         contextWindow: 1,
       },
-      { id: "glm-5.3-uncensored" },
+      { id: "chat-uncensored" },
       { name: "no id" },
       "garbage",
     ]);
@@ -269,14 +290,15 @@ describe("restoreStoredModels", () => {
 
   test("returns undefined when nothing usable is stored", () => {
     expect(restoreStoredModels([])).toBeUndefined();
-    expect(restoreStoredModels([{ id: "test" }])).toBeUndefined();
+    expect(restoreStoredModels([{ id: "chat-uncensored" }])).toBeUndefined();
+    expect(restoreStoredModels(excludedEntries)).toBeUndefined();
   });
 });
 
 describe("withBaseUrl", () => {
   test("adds the provider's base URL to every model", () => {
     const models = withBaseUrl(
-      modelsFromFixture(),
+      [buildModel({ id: "first" }), buildModel({ id: "second" })],
       "http://127.0.0.1:9/proxy/v1",
     );
     expect(new Set(models.map((model) => model.baseUrl))).toEqual(
