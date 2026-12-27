@@ -1,6 +1,7 @@
 import type { ProviderStreams } from "@earendil-works/pi-ai/compat";
 import { describe, expect, test, vi } from "vitest";
 import extension, { createHelloCloudProvider } from "../src/index.ts";
+import { buildFallbackModels } from "../src/models.ts";
 
 const streams: ProviderStreams = {
   stream: vi.fn(),
@@ -28,7 +29,7 @@ describe("createHelloCloudProvider", () => {
     const ids = provider()
       .getModels()
       .map((model) => model.id);
-    expect(ids).toContain("deepseek-v4.1-flash-1017");
+    expect(ids).toEqual(buildFallbackModels().map((model) => model.id));
   });
 
   test("gives every model the base URL from ZDR_ROUTER_BASE_URL", () => {
