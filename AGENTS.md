@@ -40,10 +40,6 @@ Conventional Commits, so that release-please can derive the next version and
 after a package update. Do not edit `CHANGELOG.md` by hand; describe a
 user-visible change in a `feat` or `fix` commit.
 
-Biome updates can change the configuration schema and formatter output, so
-Dependabot ignores `@biomejs/biome`. Update it with `pnpm update-biome` and
-commit the resulting `biome.json` and source formatting changes together.
-
 ## Dependencies
 
 The package has no runtime `dependencies`; Node's built-in `fetch` covers HTTP.
