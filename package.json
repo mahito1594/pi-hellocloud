@@ -1,6 +1,6 @@
 {
   "name": "@mahito1594/pi-hellocloud",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Pi extension that registers HelloCloud (zdr-router) as a model provider",
   "keywords": [
     "pi-package",
