@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/mahito1594/pi-hellocloud/compare/v0.2.0...v0.2.1) (2026-12-29)
+
+
+### Features
+
+* **catalog:** update the model table to 2026-12-27 ([#22](https://github.com/mahito1594/pi-hellocloud/issues/22)) ([e339ee1](https://github.com/mahito1594/pi-hellocloud/commit/e339ee19a8df8821ca44891dbc17407639ce7b78))
+
 ## [0.2.0](https://github.com/mahito1594/pi-hellocloud/compare/v0.1.1...v0.2.0) (2026-12-26)
 
 
